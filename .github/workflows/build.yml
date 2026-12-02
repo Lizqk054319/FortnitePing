@@ -20,7 +20,7 @@ jobs:
       - name: Ustal wersję
         shell: pwsh
         run: |
-          $v = '4.0.0'
+          $v = (Get-Content VERSION -Raw).Trim()
           if ($env:GITHUB_REF_TYPE -eq 'tag') { $v = $env:GITHUB_REF_NAME.TrimStart('v') }
           "ZORA_VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "Wersja: $v"
@@ -139,9 +139,12 @@ jobs:
             dist/ZoraUP-Setup.exe
 
       - name: Wydanie (Releases)
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.ZORA_VERSION }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           name: ZoraUP ${{ env.ZORA_VERSION }}
           body_path: RELEASE_NOTES.md
           files: |

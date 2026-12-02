@@ -44,9 +44,9 @@ Wszystko buduje się automatycznie przez GitHub Actions (`.github/workflows/buil
 3. kompilacja `ZoraUP.exe` (launcher `launcher/Program.cs` z wbudowanym silnikiem, kompilator `csc.exe` z .NET Framework),
 4. autotest gotowego `ZoraUP.exe`,
 5. instalator Inno Setup (`installer/ZoraUP.iss`),
-6. przy tagu `v*` – publikacja w Releases.
+6. publikacja w Releases jako wersja z pliku `VERSION`.
 
-Nowe wydanie: `git tag v4.0.1 && git push origin v4.0.1`.
+Nowe wydanie: zmień numer w pliku `VERSION` (np. `4.0.1`) i wypchnij zmiany na `main`.
 
 ## Struktura
 
