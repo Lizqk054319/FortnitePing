@@ -1,4 +1,4 @@
-﻿﻿#requires -version 5.1
+﻿#requires -version 5.1
 <#
     ZoraUP 4.0
     Wykrywa i poprawia rzeczy, które zwiększają ping i opóźnienie (input lag) w Fortnite.

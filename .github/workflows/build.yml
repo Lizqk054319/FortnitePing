@@ -69,6 +69,7 @@ jobs:
         env:
           ZORAUP_SELFTEST: '1'
         run: |
+          $ErrorActionPreference = 'Continue'
           [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
           $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File src\ZoraUP.ps1 2>&1
           $code = $LASTEXITCODE
