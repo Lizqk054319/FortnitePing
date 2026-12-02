@@ -1598,6 +1598,7 @@ function Invoke-Scan([bool]$Full = $false) {
     try {
         $vc = @(Get-CimInstance Win32_VideoController)
         $hz = [int](($vc | Measure-Object CurrentRefreshRate -Maximum).Maximum)
+        if ($hz -lt 24) { $hz = 0 }
         $dgpu = $vc | Where-Object { $_.Name -match 'NVIDIA|Radeon RX|Radeon Pro|Intel Arc' } | Select-Object -First 1
         $main = $dgpu
         if (-not $main) { $main = $vc | Select-Object -First 1 }
@@ -1608,7 +1609,13 @@ function Invoke-Scan([bool]$Full = $false) {
             if ($main.Name -match 'NVIDIA') { $tip = 'W Fortnite włącz NVIDIA Reflex: „Włączone + Boost” (Ustawienia > Grafika).' }
             elseif ($main.Name -match 'AMD|Radeon') { $tip = 'Włącz AMD Anti-Lag w AMD Software.' }
             Add-R 'INFO' 'Obraz' "Karta graficzna: $($main.Name)" $tip
-            if ($main.DriverDate) {
+            if ($main.Name -match '^Microsoft (Basic Display|Basic Render)') {
+                Add-R 'PROBLEM' 'Obraz' 'Brak sterownika karty graficznej (działa podstawowy sterownik Microsoft)' 'Bez właściwego sterownika gra działa bardzo słabo albo wcale. Zainstaluj sterownik od producenta karty (NVIDIA / AMD / Intel).' @{ Open = 'https://www.nvidia.com/pl-pl/drivers/' }
+            }
+            elseif ($main.DriverDate -and ([datetime]$main.DriverDate).Year -lt 2012) {
+                Add-R 'INFO' 'Obraz' "Sterownik karty graficznej: $($main.DriverVersion)" 'Ten sterownik nie podaje prawdziwej daty wydania (typowe dla wirtualnych kart lub sterowników systemowych).'
+            }
+            elseif ($main.DriverDate) {
                 $age = [math]::Floor(((Get-Date) - [datetime]$main.DriverDate).TotalDays)
                 $url = 'https://www.nvidia.com/pl-pl/drivers/'
                 if ($main.Name -match 'AMD|Radeon') { $url = 'https://www.amd.com/pl/support/download/drivers.html' }
@@ -1699,7 +1706,7 @@ function Invoke-Scan([bool]$Full = $false) {
             $pct = [math]::Round(100 * $di.AvailableFreeSpace / $di.TotalSize)
             $kind = Get-DiskKind $dl
             $kt = ''
-            if ($kind) { $kt = " • $kind" }
+            if ($kind -and $kind -ne 'Unspecified') { $kt = " • $kind" }
             $txt = "Dysk $($dl): wolne $(Fmt-Size $di.AvailableFreeSpace) z $(Fmt-Size $di.TotalSize) ($pct%)$kt"
             if ($di.AvailableFreeSpace -lt 10GB -or $pct -lt 8) { Add-R 'PROBLEM' 'Dysk' $txt 'Prawie pełny dysk spowalnia system i aktualizacje gry. Zwolnij miejsce.' @{ Open = 'ms-settings:storagesense' } }
             elseif ($di.AvailableFreeSpace -lt 30GB -or $pct -lt 15) { Add-R 'UWAGA' 'Dysk' $txt 'Mało miejsca – aktualizacje Fortnite potrzebują zapasu.' @{ Open = 'ms-settings:storagesense' } }
