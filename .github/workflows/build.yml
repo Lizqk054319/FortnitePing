@@ -31,7 +31,7 @@ jobs:
           $tokens = $null; $errs = $null
           [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'src\ZoraUP.ps1').Path, [ref]$tokens, [ref]$errs)
           if ($errs.Count) { $errs | ForEach-Object { "linia $($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
-          'Składnia OK'
+          'Skladnia OK'
 
       - name: Przygotuj testowe pliki Fortnite
         shell: powershell
@@ -73,12 +73,12 @@ jobs:
           $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File src\ZoraUP.ps1 2>&1
           $code = $LASTEXITCODE
           $out | ForEach-Object { "$_" }
-          if ($code -ne 0) { "Autotest zakończył się kodem $code"; exit 1 }
+          if ($code -ne 0) { "Autotest zakonczyl sie kodem $code"; exit 1 }
           $ini = Get-Content (Join-Path $env:LOCALAPPDATA 'FortniteGame\Saved\Config\WindowsClient\GameUserSettings.ini') -Raw
           $checks = @{
-            'bUseVSync=False' = 'VSync wyłączony'
+            'bUseVSync=False' = 'VSync wylaczony'
             'FrameRateLimit=144.000000' = 'limit FPS'
-            'LastConfirmedFullscreenMode=0' = 'pełny ekran'
+            'LastConfirmedFullscreenMode=0' = 'pelny ekran'
             'sg.ShadowQuality=0' = 'cienie'
             'bRayTracing=False' = 'ray tracing'
           }
@@ -112,8 +112,8 @@ jobs:
           $log = Join-Path $env:TEMP 'ZoraUP-selftest.txt'
           Remove-Item $log -ErrorAction SilentlyContinue
           $p = Start-Process -FilePath dist\ZoraUP.exe -PassThru
-          if (-not $p.WaitForExit(300000)) { $p.Kill(); 'ZoraUP.exe nie zakończył się w 5 minut'; exit 1 }
-          "Kod wyjścia: $($p.ExitCode)"
+          if (-not $p.WaitForExit(300000)) { $p.Kill(); 'ZoraUP.exe nie zakonczyl sie w 5 minut'; exit 1 }
+          "Kod wyjscia: $($p.ExitCode)"
           if (-not (Test-Path $log)) { 'Brak dziennika autotestu'; exit 1 }
           $txt = Get-Content $log -Raw -Encoding UTF8
           $txt
